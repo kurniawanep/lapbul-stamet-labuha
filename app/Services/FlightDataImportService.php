@@ -142,6 +142,12 @@ class FlightDataImportService
                     $ataUtc = $this->parseTime($rawAta);
                     $atdUtc = $this->parseTime($rawAtd);
 
+                    // Skip rows that have neither ATA nor ATD filled with a valid time
+                    if ($ataUtc === null && $atdUtc === null) {
+                        $skipped++;
+                        continue;
+                    }
+
                     // Preserve standard UTC date for flight record
                     $utcDate = $parsedDate->copy();
 

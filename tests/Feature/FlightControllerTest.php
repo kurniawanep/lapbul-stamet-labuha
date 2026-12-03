@@ -175,7 +175,7 @@ test('user can import template excel data-flight-wings.xlsx', function () {
 
     $response->assertRedirect();
     $count = DataFlight::where('maskapai', 'Wings Air')->count();
-    expect($count)->toBeGreaterThan(50);
+    expect($count)->toBe(48);
 });
 
 test('user can download template excel', function () {
@@ -266,7 +266,7 @@ test('flight recap only counts rows with valid ata or atd filled', function () {
     );
 });
 
-test('importing data-flight-wings.xlsx normalizes status text in ATA/ATD and excludes unflown rows from recap', function () {
+test('importing data-flight-wings.xlsx skips rows without valid ATA/ATD and imports actual flights', function () {
     $templatePath = resource_path('templates/excel/data-flight-wings.xlsx');
     $uploadedFile = new UploadedFile(
         $templatePath,
@@ -280,26 +280,8 @@ test('importing data-flight-wings.xlsx normalizes status text in ATA/ATD and exc
         'file' => $uploadedFile,
     ])->assertRedirect();
 
-    // June 7, 2026 IW-1174 had 'POSTPONED' in ATA/UTC -> stored with null ata_utc and remarks='POSTPONED'
-    $postponed = DataFlight::where('tanggal', '2026-06-07')
-        ->where('flight_number', 'IW-1174')
-        ->first();
-    expect($postponed)->not->toBeNull();
-    expect($postponed->ata_utc)->toBeNull();
-    expect($postponed->remarks)->toBe('POSTPONED');
-
-    // Recap for June 2026 should only count actual flights (ATA or ATD filled)
-    $allJuneCount = DataFlight::whereBetween('tanggal', ['2026-06-01', '2026-06-30'])->count();
-    $actualJuneCount = DataFlight::whereBetween('tanggal', ['2026-06-01', '2026-06-30'])
-        ->get()
-        ->filter(fn (DataFlight $f) => $f->isActualFlight())
-        ->count();
-
-    expect($allJuneCount)->toBeGreaterThan($actualJuneCount);
-
-    $response = $this->actingAs($this->user)->get('/laporan/flight?bulan=6&tahun=2026');
-    $response->assertStatus(200);
-    $response->assertInertia(fn ($page) => $page
-        ->where('stats.total_flights', $actualJuneCount)
-    );
+    // Oct 9, 2026 has 8 rows in Excel, only 4 have ATA/ATD filled
+    $oct9Flights = DataFlight::where('tanggal', '2026-10-09')->get();
+    expect($oct9Flights)->toHaveCount(4);
+    expect($oct9Flights->every(fn (DataFlight $f) => $f->isActualFlight()))->toBeTrue();
 });
