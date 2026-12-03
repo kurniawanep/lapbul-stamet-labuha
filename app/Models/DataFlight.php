@@ -37,6 +37,42 @@ class DataFlight extends Model
     }
 
     /**
+     * Determine whether a time string represents a valid actual time (HH:MM).
+     */
+    public static function hasValidTime(?string $value): bool
+    {
+        if ($value === null) {
+            return false;
+        }
+
+        return preg_match('/^\d{1,2}:\d{2}(?::\d{2})?$/', trim($value)) === 1;
+    }
+
+    /**
+     * Determine whether this flight record was actually operated (ATA or ATD filled).
+     */
+    public function isActualFlight(): bool
+    {
+        return self::hasValidTime($this->ata_utc) || self::hasValidTime($this->atd_utc);
+    }
+
+    /**
+     * Determine whether this flight departs from Oesman Sadik Airport (LAH / WAEL).
+     */
+    public function isDeparture(): bool
+    {
+        return in_array(strtoupper(trim((string) $this->dep)), ['LAH', 'WAEL'], true);
+    }
+
+    /**
+     * Determine whether this flight arrives at Oesman Sadik Airport (LAH / WAEL).
+     */
+    public function isArrival(): bool
+    {
+        return in_array(strtoupper(trim((string) $this->arr)), ['LAH', 'WAEL'], true);
+    }
+
+    /**
      * Helper to detect airline name from flight number prefix.
      */
     public static function detectMaskapai(?string $flightNumber): string

@@ -134,10 +134,13 @@ class FlightDataImportService
                     $dep = isset($colMap['dep']) && isset($row[$colMap['dep']]) ? strtoupper(trim((string)$row[$colMap['dep']])) : null;
                     $arr = isset($colMap['arr']) && isset($row[$colMap['arr']]) ? strtoupper(trim((string)$row[$colMap['arr']])) : null;
 
+                    $rawAta = isset($colMap['ata_utc']) && isset($row[$colMap['ata_utc']]) ? $row[$colMap['ata_utc']] : null;
+                    $rawAtd = isset($colMap['atd_utc']) && isset($row[$colMap['atd_utc']]) ? $row[$colMap['atd_utc']] : null;
+
                     $staUtc = isset($colMap['sta_utc']) && isset($row[$colMap['sta_utc']]) ? $this->parseTime($row[$colMap['sta_utc']]) : null;
                     $stdUtc = isset($colMap['std_utc']) && isset($row[$colMap['std_utc']]) ? $this->parseTime($row[$colMap['std_utc']]) : null;
-                    $ataUtc = isset($colMap['ata_utc']) && isset($row[$colMap['ata_utc']]) ? $this->parseTime($row[$colMap['ata_utc']]) : null;
-                    $atdUtc = isset($colMap['atd_utc']) && isset($row[$colMap['atd_utc']]) ? $this->parseTime($row[$colMap['atd_utc']]) : null;
+                    $ataUtc = $this->parseTime($rawAta);
+                    $atdUtc = $this->parseTime($rawAtd);
 
                     // Preserve standard UTC date for flight record
                     $utcDate = $parsedDate->copy();
@@ -153,6 +156,14 @@ class FlightDataImportService
                     $remarks = isset($colMap['remarks']) && !empty($row[$colMap['remarks']]) 
                         ? trim((string)$row[$colMap['remarks']]) 
                         : null;
+
+                    // Preserve status notes (e.g. POSTPONED, CANCEL FLIGHT) placed in ATA/ATD cells
+                    if ($remarks === null) {
+                        $statusNote = $this->extractStatusNote($rawAta) ?? $this->extractStatusNote($rawAtd);
+                        if ($statusNote !== null) {
+                            $remarks = $statusNote;
+                        }
+                    }
 
                     $maskapai = $overrideMaskapai ?: ($rowMaskapai ?: DataFlight::detectMaskapai($flightNumber));
 
@@ -271,8 +282,25 @@ class FlightDataImportService
         }
 
         $str = trim((string)$value);
-        if (preg_match('/^(\d{1,2}):(\d{2})/', $str, $matches)) {
+        if (preg_match('/^(\d{1,2})[:;](\d{2})/', $str, $matches)) {
             return sprintf('%02d:%02d', (int)$matches[1], (int)$matches[2]);
+        }
+
+        return null;
+    }
+
+    /**
+     * Extract non-time status notes (e.g. POSTPONED, CANCEL FLIGHT) from a time cell.
+     */
+    protected function extractStatusNote(mixed $value): ?string
+    {
+        if ($value === null || is_numeric($value)) {
+            return null;
+        }
+
+        $str = trim((string)$value);
+        if ($str === '' || $str === '-' || preg_match('/^(\d{1,2})[:;](\d{2})/', $str)) {
+            return null;
         }
 
         return $str;

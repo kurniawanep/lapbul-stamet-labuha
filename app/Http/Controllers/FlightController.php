@@ -42,13 +42,14 @@ class FlightController extends Controller
         // Base Query for records in current month
         $baseMonthQuery = DataFlight::whereBetween('tanggal', [$startDate->format('Y-m-d'), $endDate->format('Y-m-d')]);
 
-        // Grouped summary stats by maskapai for the whole month
-        $allMonthRecords = (clone $baseMonthQuery)->get();
+        // Grouped summary stats by maskapai for the whole month (only actual operated flights with ATA/ATD)
+        $allMonthRecords = (clone $baseMonthQuery)->get()
+            ->filter(fn(DataFlight $f) => $f->isActualFlight());
 
         $groupedByMaskapai = $allMonthRecords->groupBy('maskapai')->map(function ($items, $maskapaiName) {
-            $departures = $items->filter(fn($f) => strtoupper((string)$f->dep) === 'LAH')->count();
-            $arrivals = $items->filter(fn($f) => strtoupper((string)$f->arr) === 'LAH')->count();
-            $uniqueAircrafts = $items->pluck('reg')->filter()->unique()->values()->all();
+            $departures = $items->filter(fn(DataFlight $f) => $f->isDeparture())->count();
+            $arrivals = $items->filter(fn(DataFlight $f) => $f->isArrival())->count();
+            $uniqueAircrafts = $items->pluck('reg')->filter(fn($r) => $r && $r !== '-')->unique()->values()->all();
 
             return [
                 'maskapai' => $maskapaiName,
@@ -62,8 +63,8 @@ class FlightController extends Controller
 
         // Overall stats
         $totalFlights = $allMonthRecords->count();
-        $totalDepartures = $allMonthRecords->filter(fn($f) => strtoupper((string)$f->dep) === 'LAH')->count();
-        $totalArrivals = $allMonthRecords->filter(fn($f) => strtoupper((string)$f->arr) === 'LAH')->count();
+        $totalDepartures = $allMonthRecords->filter(fn(DataFlight $f) => $f->isDeparture())->count();
+        $totalArrivals = $allMonthRecords->filter(fn(DataFlight $f) => $f->isArrival())->count();
         $uniqueAirlines = $allMonthRecords->pluck('maskapai')->filter()->unique()->count();
 
         // Daily matrix

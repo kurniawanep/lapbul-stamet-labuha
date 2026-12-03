@@ -54,19 +54,23 @@ class DashboardController extends Controller
                       $sub->whereNull('departure_at')->whereBetween('created_at', [$startDate, $endDate]);
                   });
             })->where('status', 'Selesai')->count(),
-            'flight' => DataFlight::whereBetween('tanggal', [$startDate->format('Y-m-d'), $endDate->format('Y-m-d')])->count(),
+            'flight' => 0, // populated from actual flights below
             'wxrev' => DataWxrev::whereBetween('data_timestamp', [$startDate, $endDate])->count(),
         ];
 
-        // 3. Flight Stats Grouped by Maskapai
-        $monthFlights = DataFlight::whereBetween('tanggal', [$startDate->format('Y-m-d'), $endDate->format('Y-m-d')])->get();
+        // 3. Flight Stats Grouped by Maskapai (only actual operated flights with ATA/ATD)
+        $monthFlights = DataFlight::whereBetween('tanggal', [$startDate->format('Y-m-d'), $endDate->format('Y-m-d')])
+            ->get()
+            ->filter(fn(DataFlight $f) => $f->isActualFlight());
+        $laporanCounts['flight'] = $monthFlights->count();
+
         $flightAirlineStats = $monthFlights->groupBy('maskapai')->map(function ($items, $maskapaiName) {
             return [
                 'maskapai' => $maskapaiName,
                 'total' => $items->count(),
-                'departures' => $items->filter(fn($f) => strtoupper((string)$f->dep) === 'LAH')->count(),
-                'arrivals' => $items->filter(fn($f) => strtoupper((string)$f->arr) === 'LAH')->count(),
-                'aircraft_count' => $items->pluck('reg')->filter()->unique()->count(),
+                'departures' => $items->filter(fn(DataFlight $f) => $f->isDeparture())->count(),
+                'arrivals' => $items->filter(fn(DataFlight $f) => $f->isArrival())->count(),
+                'aircraft_count' => $items->pluck('reg')->filter(fn($r) => $r && $r !== '-')->unique()->count(),
             ];
         })->values()->all();
 
@@ -81,8 +85,8 @@ class DashboardController extends Controller
             'laporanCounts' => $laporanCounts,
             'flightAirlineStats' => [
                 'total' => $monthFlights->count(),
-                'departures' => $monthFlights->filter(fn($f) => strtoupper((string)$f->dep) === 'LAH')->count(),
-                'arrivals' => $monthFlights->filter(fn($f) => strtoupper((string)$f->arr) === 'LAH')->count(),
+                'departures' => $monthFlights->filter(fn(DataFlight $f) => $f->isDeparture())->count(),
+                'arrivals' => $monthFlights->filter(fn(DataFlight $f) => $f->isArrival())->count(),
                 'airlines' => $flightAirlineStats,
             ],
             'stationInfo' => [

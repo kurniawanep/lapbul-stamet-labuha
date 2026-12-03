@@ -99,15 +99,13 @@ class ProdukBulananExportService
             $dailyFlightLD = array_fill(1, 31, 0);
 
             foreach ($flightRecords as $r) {
-                if ($r->tanggal) {
-                    $dep = strtoupper(trim((string)$r->dep));
-                    $arr = strtoupper(trim((string)$r->arr));
+                if ($r->tanggal && $r->isActualFlight()) {
                     $d = (int) Carbon::parse($r->tanggal, 'UTC')->day;
                     if ($d >= 1 && $d <= 31) {
-                        if ($dep === 'LAH' || $dep === 'WAEL') {
+                        if ($r->isDeparture()) {
                             $dailyFlightTO[$d]++;
                         }
-                        if ($arr === 'LAH' || $arr === 'WAEL') {
+                        if ($r->isArrival()) {
                             $dailyFlightLD[$d]++;
                         }
                     }
@@ -232,12 +230,9 @@ class ProdukBulananExportService
 
             $monthlyFlightCount = array_fill(1, 12, 0);
             foreach ($yearFlight as $r) {
-                if ($r->tanggal) {
-                    $dep = strtoupper(trim((string)$r->dep));
-                    if ($dep === 'LAH' || $dep === 'WAEL') {
-                        $m = Carbon::parse($r->tanggal, 'UTC')->month;
-                        $monthlyFlightCount[$m]++;
-                    }
+                if ($r->tanggal && $r->isActualFlight() && $r->isDeparture()) {
+                    $m = Carbon::parse($r->tanggal, 'UTC')->month;
+                    $monthlyFlightCount[$m]++;
                 }
             }
 

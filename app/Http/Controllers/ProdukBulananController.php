@@ -63,12 +63,9 @@ class ProdukBulananController extends Controller
 
         $dailyFlightCount = array_fill(1, 31, 0);
         foreach ($flightRecords as $r) {
-            if ($r->tanggal) {
-                $dep = strtoupper(trim((string)$r->dep));
-                if ($dep === 'LAH' || $dep === 'WAEL') {
-                    $d = Carbon::parse($r->tanggal, 'UTC')->day;
-                    if ($d >= 1 && $d <= 31) $dailyFlightCount[$d]++;
-                }
+            if ($r->tanggal && $r->isActualFlight() && $r->isDeparture()) {
+                $d = Carbon::parse($r->tanggal, 'UTC')->day;
+                if ($d >= 1 && $d <= 31) $dailyFlightCount[$d]++;
             }
         }
 
@@ -151,12 +148,9 @@ class ProdukBulananController extends Controller
 
         $monthlyFlightCount = array_fill(1, 12, 0);
         foreach ($yearFlightRecords as $r) {
-            if ($r->tanggal) {
-                $dep = strtoupper(trim((string)$r->dep));
-                if ($dep === 'LAH' || $dep === 'WAEL') {
-                    $m = Carbon::parse($r->tanggal, 'UTC')->month;
-                    $monthlyFlightCount[$m]++;
-                }
+            if ($r->tanggal && $r->isActualFlight() && $r->isDeparture()) {
+                $m = Carbon::parse($r->tanggal, 'UTC')->month;
+                $monthlyFlightCount[$m]++;
             }
         }
 
