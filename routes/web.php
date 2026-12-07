@@ -43,6 +43,12 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::get('/monitoring', [MonitoringController::class, 'index'])
         ->middleware('permission:monitoring.view')
         ->name('monitoring.index');
+    Route::get('/monitoring/export-overview', [MonitoringController::class, 'exportOverview'])
+        ->middleware('permission:monitoring.view')
+        ->name('monitoring.export-overview');
+    Route::get('/monitoring/export-individual', [MonitoringController::class, 'exportIndividual'])
+        ->middleware('permission:monitoring.view')
+        ->name('monitoring.export-individual');
 
     // Pegawai Management Routes
     Route::get('/pegawai', [PegawaiController::class, 'index'])

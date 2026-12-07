@@ -27,6 +27,7 @@ import {
     Sparkles,
     ShieldAlert,
     Filter,
+    Download,
 } from 'lucide-react';
 import Performance12MonthChart, { Trend12MonthsData } from './Performance12MonthChart';
 
@@ -81,6 +82,7 @@ interface Props {
     selectedStaffId: number;
     onSelectStaff: (id: number) => void;
     trend12Months?: Trend12MonthsData;
+    month: number;
     monthName: string;
     year: number;
     initialParameter?: string;
@@ -91,6 +93,7 @@ export default function IndividualStaffPerformance({
     selectedStaffId,
     onSelectStaff,
     trend12Months,
+    month,
     monthName,
     year,
     initialParameter = 'all',
@@ -240,6 +243,14 @@ export default function IndividualStaffPerformance({
                         Berikutnya
                         <ChevronRight className="h-4 w-4" />
                     </Button>
+                    <a
+                        href={`/monitoring/export-individual?bulan=${month}&tahun=${year}&staff_id=${activeStaff.pegawai.id}&parameter=${filterParam}`}
+                        className="inline-flex items-center gap-1.5 h-8.5 px-3 rounded-md text-xs font-semibold bg-rose-600 text-white hover:bg-rose-700 shadow-xs transition-colors whitespace-nowrap"
+                        title="Download Performa Individu (PDF)"
+                    >
+                        <Download className="h-3.5 w-3.5" />
+                        Download PDF
+                    </a>
                 </div>
             </div>
 

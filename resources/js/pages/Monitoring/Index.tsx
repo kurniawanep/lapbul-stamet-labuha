@@ -28,7 +28,8 @@ import {
     User,
     ArrowRight,
     Search,
-    Award
+    Award,
+    Download
 } from 'lucide-react';
 import Performance12MonthChart, { Trend12MonthsData } from '@/components/monitoring/Performance12MonthChart';
 import IndividualStaffPerformance, { StaffPerformance, StaffDetailItem } from '@/components/monitoring/IndividualStaffPerformance';
@@ -277,31 +278,42 @@ export default function MonitoringIndex({
                         </button>
                     </div>
 
-                    {/* Parameter Filter Pills (Visible when in overview) */}
+                    {/* Parameter Filter Pills & Download (Visible when in overview) */}
                     {activeTab === 'overview' && (
-                        <div className="flex items-center gap-1.5 overflow-x-auto py-1">
-                            <span className="text-xs font-semibold text-slate-400 mr-1 flex items-center gap-1">
-                                <Filter className="h-3 w-3" /> Filter Parameter:
-                            </span>
-                            {PARAMETERS.map((p) => {
-                                const isSelected = selectedParam === p.id;
-                                return (
-                                    <button
-                                        key={p.id}
-                                        type="button"
-                                        onClick={() => {
-                                            setSelectedParam(p.id);
-                                            handleFilterChange(selectedBulan, selectedTahun, p.id, activeTab, selectedStaffId);
-                                        }}
-                                        className={`px-2.5 py-1 rounded-lg text-xs font-semibold whitespace-nowrap transition-all border ${isSelected
-                                            ? 'bg-indigo-600 text-white border-indigo-600 shadow-xs'
-                                            : 'bg-white text-slate-600 border-slate-200 hover:border-slate-300 hover:bg-slate-50'
-                                            }`}
-                                    >
-                                        {p.label}
-                                    </button>
-                                );
-                            })}
+                        <div className="flex flex-wrap items-center gap-2 justify-between">
+                            <div className="flex items-center gap-1.5 overflow-x-auto py-1">
+                                <span className="text-xs font-semibold text-slate-400 mr-1 flex items-center gap-1">
+                                    <Filter className="h-3 w-3" /> Filter Parameter:
+                                </span>
+                                {PARAMETERS.map((p) => {
+                                    const isSelected = selectedParam === p.id;
+                                    return (
+                                        <button
+                                            key={p.id}
+                                            type="button"
+                                            onClick={() => {
+                                                setSelectedParam(p.id);
+                                                handleFilterChange(selectedBulan, selectedTahun, p.id, activeTab, selectedStaffId);
+                                            }}
+                                            className={`px-2.5 py-1 rounded-lg text-xs font-semibold whitespace-nowrap transition-all border ${isSelected
+                                                ? 'bg-indigo-600 text-white border-indigo-600 shadow-xs'
+                                                : 'bg-white text-slate-600 border-slate-200 hover:border-slate-300 hover:bg-slate-50'
+                                                }`}
+                                        >
+                                            {p.label}
+                                        </button>
+                                    );
+                                })}
+                            </div>
+
+                            <a
+                                href={`/monitoring/export-overview?bulan=${selectedBulan}&tahun=${selectedTahun}&parameter=${selectedParam}`}
+                                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-rose-600 text-white hover:bg-rose-700 shadow-xs transition-colors whitespace-nowrap"
+                                title="Download Ringkasan Keseluruhan (PDF)"
+                            >
+                                <Download className="h-3.5 w-3.5" />
+                                Download PDF
+                            </a>
                         </div>
                     )}
                 </div>
@@ -678,6 +690,7 @@ export default function MonitoringIndex({
                             handleFilterChange(selectedBulan, selectedTahun, selectedParam, 'individual', id);
                         }}
                         trend12Months={trend_12_months}
+                        month={selectedBulan}
                         monthName={namaBulan[selectedBulan - 1]}
                         year={selectedTahun}
                         initialParameter={selectedParam}
