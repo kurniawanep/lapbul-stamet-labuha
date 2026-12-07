@@ -68,6 +68,7 @@ export interface StaffPerformance {
     breakdown: {
         sinop: ParameterMetrics;
         metar: ParameterMetrics;
+        metar_auto: ParameterMetrics;
         pibal_ppaa: ParameterMetrics;
         pibal_ppbb: ParameterMetrics;
         tafor: ParameterMetrics;
@@ -141,7 +142,8 @@ export default function IndividualStaffPerformance({
             if (filterParam !== 'all') {
                 const typeUpper = item.type.toUpperCase();
                 if (filterParam === 'sinop' && !typeUpper.includes('SINOP')) return false;
-                if (filterParam === 'metar' && !typeUpper.includes('METAR')) return false;
+                if (filterParam === 'metar' && !typeUpper.includes('METAR (MANUAL)')) return false;
+                if (filterParam === 'metar_auto' && !typeUpper.includes('METAR AUTO')) return false;
                 if (filterParam === 'pibal_ppaa' && !typeUpper.includes('PPAA')) return false;
                 if (filterParam === 'pibal_ppbb' && !typeUpper.includes('PPBB')) return false;
                 if (filterParam === 'tafor' && !typeUpper.includes('TAFOR')) return false;
@@ -254,7 +256,7 @@ export default function IndividualStaffPerformance({
                                 {isTopRank && (
                                     <div
                                         className="absolute -top-2 -right-2 bg-amber-400 text-amber-950 p-1 rounded-full shadow-sm"
-                                        title="Peringkat 1 Stasiun"
+                                        title="Rank 1"
                                     >
                                         <Trophy className="h-4 w-4" />
                                     </div>
@@ -268,14 +270,13 @@ export default function IndividualStaffPerformance({
                                     </h2>
                                     <Badge
                                         variant="outline"
-                                        className={`text-xs font-semibold ${
-                                            isTopRank
-                                                ? 'bg-amber-50 text-amber-800 border-amber-300'
-                                                : 'bg-indigo-50 text-indigo-700 border-indigo-200'
-                                        }`}
+                                        className={`text-xs font-semibold ${isTopRank
+                                            ? 'bg-amber-50 text-amber-800 border-amber-300'
+                                            : 'bg-indigo-50 text-indigo-700 border-indigo-200'
+                                            }`}
                                     >
                                         <Award className="h-3 w-3 mr-1" />
-                                        Peringkat #{rank} Stasiun
+                                        #{rank}
                                     </Badge>
                                 </div>
                                 <p className="text-xs text-slate-500 mt-1 flex flex-wrap items-center gap-3">
@@ -296,34 +297,18 @@ export default function IndividualStaffPerformance({
                                 </div>
                                 <div className="flex items-baseline gap-2 mt-1">
                                     <span
-                                        className={`text-3xl font-extrabold ${
-                                            timelyPct >= 90
-                                                ? 'text-emerald-600'
-                                                : timelyPct >= 75
+                                        className={`text-3xl font-extrabold ${timelyPct >= 90
+                                            ? 'text-emerald-600'
+                                            : timelyPct >= 75
                                                 ? 'text-amber-600'
                                                 : 'text-rose-600'
-                                        }`}
+                                            }`}
                                     >
                                         {timelyPct}%
                                     </span>
                                     <span className="text-xs text-slate-400">
                                         ({activeStaff.timely_count}/{activeStaff.total_assigned} slot)
                                     </span>
-                                </div>
-                                <div className="mt-1">
-                                    {timelyPct >= 90 ? (
-                                        <span className="inline-flex items-center text-xs font-semibold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded">
-                                            <CheckCircle2 className="h-3 w-3 mr-1" /> Standar BMKG Terpenuhi
-                                        </span>
-                                    ) : timelyPct >= 75 ? (
-                                        <span className="inline-flex items-center text-xs font-semibold text-amber-700 bg-amber-50 px-2 py-0.5 rounded">
-                                            <AlertTriangle className="h-3 w-3 mr-1" /> Perlu Peningkatan
-                                        </span>
-                                    ) : (
-                                        <span className="inline-flex items-center text-xs font-semibold text-rose-700 bg-rose-50 px-2 py-0.5 rounded">
-                                            <ShieldAlert className="h-3 w-3 mr-1" /> Perlu Evaluasi Supervisi
-                                        </span>
-                                    )}
                                 </div>
                             </div>
 
@@ -342,8 +327,8 @@ export default function IndividualStaffPerformance({
                                             timelyPct >= 90
                                                 ? 'text-emerald-500'
                                                 : timelyPct >= 75
-                                                ? 'text-amber-500'
-                                                : 'text-rose-500'
+                                                    ? 'text-amber-500'
+                                                    : 'text-rose-500'
                                         }
                                         strokeDasharray={`${Math.max(0, Math.min(100, timelyPct))}, 100`}
                                         strokeWidth="3.5"
@@ -363,35 +348,33 @@ export default function IndividualStaffPerformance({
                     {/* KPI Quick Stats Row */}
                     <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3 mt-6 pt-5 border-t border-indigo-100/70">
                         <div className="bg-white p-3 rounded-xl border border-slate-100 shadow-xs">
-                            <span className="text-[11px] font-semibold text-slate-500 uppercase">Total Slot Tugas</span>
+                            <span className="text-[11px] font-semibold text-slate-500 uppercase">Total Slot Pengamatan</span>
                             <div className="text-xl font-bold text-slate-900 mt-0.5">{activeStaff.total_assigned}</div>
-                            <span className="text-[10px] text-slate-400">Sinop, METAR, Pibal, TAFOR</span>
                         </div>
 
                         <div className="bg-white p-3 rounded-xl border border-slate-100 shadow-xs">
                             <span className="text-[11px] font-semibold text-emerald-600 uppercase">Tepat Waktu</span>
                             <div className="text-xl font-bold text-emerald-600 mt-0.5">{activeStaff.timely_count}</div>
-                            <span className="text-[10px] text-emerald-700 font-semibold">{activeStaff.timely_rate_pct}% dari total</span>
+                            <span className="text-[10px] text-emerald-700 font-semibold">{activeStaff.timely_rate_pct}% dari total pengamatan</span>
                         </div>
 
                         <div className="bg-white p-3 rounded-xl border border-slate-100 shadow-xs">
                             <span className="text-[11px] font-semibold text-amber-600 uppercase">Terlambat</span>
                             <div className="text-xl font-bold text-amber-600 mt-0.5">{activeStaff.late_count}</div>
-                            <span className="text-[10px] text-amber-700 font-semibold">{activeStaff.late_rate_pct}% dari total</span>
+                            <span className="text-[10px] text-amber-700 font-semibold">{activeStaff.late_rate_pct}% dari total pengamatan</span>
                         </div>
 
                         <div className="bg-white p-3 rounded-xl border border-slate-100 shadow-xs">
                             <span className="text-[11px] font-semibold text-rose-600 uppercase">Missing Data</span>
                             <div className="text-xl font-bold text-rose-600 mt-0.5">{activeStaff.missing_count}</div>
-                            <span className="text-[10px] text-rose-700 font-semibold">{activeStaff.missing_rate_pct}% dari total</span>
+                            <span className="text-[10px] text-rose-700 font-semibold">{activeStaff.missing_rate_pct}% dari total pengamatan</span>
                         </div>
 
                         <div className="bg-white p-3 rounded-xl border border-slate-100 shadow-xs">
-                            <span className="text-[11px] font-semibold text-slate-500 uppercase">Rerata Keterlambatan</span>
+                            <span className="text-[11px] font-semibold text-slate-500 uppercase">Avg. Keterlambatan</span>
                             <div className="text-xl font-bold text-slate-900 mt-0.5">
                                 {activeStaff.avg_delay_minutes > 0 ? `${activeStaff.avg_delay_minutes} mnt` : '-'}
                             </div>
-                            <span className="text-[10px] text-slate-400">Pada slot terlambat</span>
                         </div>
 
                         <div className="bg-white p-3 rounded-xl border border-slate-100 shadow-xs">
@@ -401,7 +384,6 @@ export default function IndividualStaffPerformance({
                             <div className="text-xl font-bold text-cyan-700 mt-0.5">
                                 {activeStaff.dissemination_count ?? 0} kali
                             </div>
-                            <span className="text-[10px] text-cyan-600 font-medium">Rilis SIMPAN-MKG</span>
                         </div>
                     </div>
                 </CardContent>
@@ -412,11 +394,8 @@ export default function IndividualStaffPerformance({
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-3">
                     <h3 className="text-base font-bold text-slate-900 flex items-center gap-2">
                         <Compass className="h-5 w-5 text-indigo-600" />
-                        Rincian Performa per Jenis Sandi / Pengiriman
+                        Performa per Jenis Data
                     </h3>
-                    <span className="text-xs text-slate-500">
-                        Klik pada kartu untuk memfilter riwayat pengamatan di bawah
-                    </span>
                 </div>
 
                 <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
@@ -436,6 +415,15 @@ export default function IndividualStaffPerformance({
                         metrics={activeStaff.breakdown.metar}
                         isActive={filterParam === 'metar'}
                         onSelect={() => setFilterParam(filterParam === 'metar' ? 'all' : 'metar')}
+                    />
+
+                    {/* 3. METAR Auto Card */}
+                    <ParameterCard
+                        title="METAR Auto"
+                        icon={<Wind className="h-4 w-4 text-cyan-500" />}
+                        metrics={activeStaff.breakdown.metar_auto}
+                        isActive={filterParam === 'metar_auto'}
+                        onSelect={() => setFilterParam(filterParam === 'metar_auto' ? 'all' : 'metar_auto')}
                     />
 
                     {/* 3. PIBAL PPAA Card */}
@@ -458,7 +446,7 @@ export default function IndividualStaffPerformance({
 
                     {/* 5. TAFOR Card */}
                     <ParameterCard
-                        title="Prakiraan TAFOR"
+                        title="TAFOR"
                         icon={<Sparkles className="h-4 w-4 text-blue-500" />}
                         metrics={activeStaff.breakdown.tafor}
                         isActive={filterParam === 'tafor'}
@@ -467,11 +455,10 @@ export default function IndividualStaffPerformance({
 
                     {/* 6. Diseminasi Cuaca Summary Card */}
                     <Card
-                        className={`transition-all border ${
-                            filterParam === 'all'
-                                ? 'border-cyan-200 bg-cyan-50/30'
-                                : 'border-slate-200 hover:border-cyan-300'
-                        }`}
+                        className={`transition-all border ${filterParam === 'all'
+                            ? 'border-cyan-200 bg-cyan-50/30'
+                            : 'border-slate-200 hover:border-cyan-300'
+                            }`}
                     >
                         <CardContent className="p-4 flex flex-col justify-between h-full">
                             <div>
@@ -499,7 +486,7 @@ export default function IndividualStaffPerformance({
                 </div>
             </div>
 
-            {/* Komposisi Status Pengiriman (Donut / Proportion) */}
+            {/* Komposisi Status Pengiriman (Donut / Proportion)
             <Card className="border-slate-200 shadow-sm">
                 <CardHeader className="p-4 pb-2 border-b border-slate-100">
                     <CardTitle className="text-sm font-bold text-slate-900 flex items-center gap-2">
@@ -544,7 +531,7 @@ export default function IndividualStaffPerformance({
                     </div>
 
                     {/* Stacked Proportional Bar */}
-                    <div className="w-full mt-5">
+            {/* <div className="w-full mt-5">
                         <div className="text-xs text-slate-500 mb-1.5 flex justify-between">
                             <span>Distribusi Persentase:</span>
                             <span className="font-semibold text-slate-700">{activeStaff.total_assigned} Total Slot</span>
@@ -574,7 +561,7 @@ export default function IndividualStaffPerformance({
                         </div>
                     </div>
                 </CardContent>
-            </Card>
+            </Card> */}
 
             {/* Chart 3: 12-Month Performance Trend for This Person */}
             {trend12Months && (
@@ -595,9 +582,8 @@ export default function IndividualStaffPerformance({
                 <div className="mb-3 flex flex-col sm:flex-row sm:items-center justify-between gap-1">
                     <h4 className="text-sm font-semibold text-slate-800 flex items-center gap-2">
                         <Clock className="h-4 w-4 text-indigo-500" />
-                        Pola Jam Terjadinya Keterlambatan / Missing ({activeStaff.pegawai.nama})
+                        Analisis Waktu Keterlambatan / Missing Data ({activeStaff.pegawai.nama})
                     </h4>
-                    <span className="text-xs text-slate-500">24 Jam UTC</span>
                 </div>
 
                 <div className="grid grid-cols-6 sm:grid-cols-12 md:grid-cols-24 gap-1.5">
@@ -605,13 +591,12 @@ export default function IndividualStaffPerformance({
                         <div
                             key={hr}
                             title={`Jam ${hr.toString().padStart(2, '0')}:00 UTC - ${count} Keterlambatan/Missing`}
-                            className={`p-2 rounded text-center border transition-all ${
-                                count === 0
-                                    ? 'bg-slate-50 border-slate-200 text-slate-400'
-                                    : count === 1
+                            className={`p-2 rounded text-center border transition-all ${count === 0
+                                ? 'bg-slate-50 border-slate-200 text-slate-400'
+                                : count === 1
                                     ? 'bg-amber-100 border-amber-300 text-amber-800 font-bold'
                                     : 'bg-red-100 border-red-300 text-red-800 font-bold'
-                            }`}
+                                }`}
                         >
                             <div className="text-[11px] font-mono font-semibold">{hr.toString().padStart(2, '0')}</div>
                             <div className="text-[10px] mt-0.5">{count > 0 ? count : '-'}</div>
@@ -627,11 +612,8 @@ export default function IndividualStaffPerformance({
                         <div>
                             <CardTitle className="text-sm font-bold text-slate-900 flex items-center gap-2">
                                 <FileText className="h-4 w-4 text-indigo-600" />
-                                Riwayat Detail Keterlambatan & Missing Data ({filteredDetails.length} Catatan)
+                                Riwayat Detail Keterlambatan & Missing Data ({filteredDetails.length} Data)
                             </CardTitle>
-                            <CardDescription className="text-xs">
-                                Log detail seluruh observasi yang mengalami keterlambatan atau tidak dikirimkan
-                            </CardDescription>
                         </div>
 
                         {/* Filters */}
@@ -645,6 +627,7 @@ export default function IndividualStaffPerformance({
                                     <SelectItem value="all">Semua Parameter</SelectItem>
                                     <SelectItem value="sinop">Sinoptik</SelectItem>
                                     <SelectItem value="metar">METAR Manual</SelectItem>
+                                    <SelectItem value="metar_auto">METAR Auto</SelectItem>
                                     <SelectItem value="pibal_ppaa">PIBAL PPAA</SelectItem>
                                     <SelectItem value="pibal_ppbb">PIBAL PPBB</SelectItem>
                                     <SelectItem value="tafor">TAFOR</SelectItem>
@@ -776,11 +759,10 @@ function ParameterCard({
     return (
         <Card
             onClick={onSelect}
-            className={`cursor-pointer transition-all duration-200 border ${
-                isActive
-                    ? 'border-indigo-600 ring-2 ring-indigo-500/20 bg-indigo-50/20 shadow-md'
-                    : 'border-slate-200 hover:border-slate-300 hover:shadow-sm bg-white'
-            }`}
+            className={`cursor-pointer transition-all duration-200 border ${isActive
+                ? 'border-indigo-600 ring-2 ring-indigo-500/20 bg-indigo-50/20 shadow-md'
+                : 'border-slate-200 hover:border-slate-300 hover:shadow-sm bg-white'
+                }`}
         >
             <CardContent className="p-4 flex flex-col justify-between h-full">
                 <div>
@@ -792,13 +774,12 @@ function ParameterCard({
                     <div className="mt-3 flex items-baseline justify-between">
                         <div className="flex items-baseline gap-1.5">
                             <span
-                                className={`text-2xl font-black ${
-                                    pct >= 90
-                                        ? 'text-emerald-600'
-                                        : pct >= 75
+                                className={`text-2xl font-black ${pct >= 90
+                                    ? 'text-emerald-600'
+                                    : pct >= 75
                                         ? 'text-amber-600'
                                         : 'text-rose-600'
-                                }`}
+                                    }`}
                             >
                                 {pct}%
                             </span>
@@ -811,9 +792,8 @@ function ParameterCard({
 
                     <div className="w-full bg-slate-100 rounded-full h-2 mt-2 overflow-hidden">
                         <div
-                            className={`h-2 rounded-full transition-all ${
-                                pct >= 90 ? 'bg-emerald-500' : pct >= 75 ? 'bg-amber-500' : 'bg-rose-500'
-                            }`}
+                            className={`h-2 rounded-full transition-all ${pct >= 90 ? 'bg-emerald-500' : pct >= 75 ? 'bg-amber-500' : 'bg-rose-500'
+                                }`}
                             style={{ width: `${Math.min(100, Math.max(0, pct))}%` }}
                         />
                     </div>
@@ -825,7 +805,7 @@ function ParameterCard({
                         <span className="font-bold text-amber-600">{late}</span>
                     </div>
                     <div>
-                        <span className="text-slate-400 text-[10px] block">Rerata Delay</span>
+                        <span className="text-slate-400 text-[10px] block">Rata-rata Keterlambatan</span>
                         <span className="font-bold text-slate-700">{avgDelay > 0 ? `${avgDelay}m` : '-'}</span>
                     </div>
                     <div>

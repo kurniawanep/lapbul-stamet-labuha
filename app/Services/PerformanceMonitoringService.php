@@ -150,6 +150,7 @@ class PerformanceMonitoringService
                 'breakdown' => [
                     'sinop' => ['total' => 0, 'timely' => 0, 'late' => 0, 'missing' => 0, 'total_delay' => 0],
                     'metar' => ['total' => 0, 'timely' => 0, 'late' => 0, 'missing' => 0, 'total_delay' => 0],
+                    'metar_auto' => ['total' => 0, 'timely' => 0, 'late' => 0, 'missing' => 0, 'total_delay' => 0],
                     'pibal_ppaa' => ['total' => 0, 'timely' => 0, 'late' => 0, 'missing' => 0, 'total_delay' => 0],
                     'pibal_ppbb' => ['total' => 0, 'timely' => 0, 'late' => 0, 'missing' => 0, 'total_delay' => 0],
                     'tafor' => ['total' => 0, 'timely' => 0, 'late' => 0, 'missing' => 0, 'total_delay' => 0],
@@ -171,6 +172,7 @@ class PerformanceMonitoringService
         $hourlyDelaysByParam = [
             'sinop' => array_fill(0, 24, 0),
             'metar' => array_fill(0, 24, 0),
+            'metar_auto' => array_fill(0, 24, 0),
             'pibal_ppaa' => array_fill(0, 24, 0),
             'pibal_ppbb' => array_fill(0, 24, 0),
             'tafor' => array_fill(0, 24, 0),
@@ -353,6 +355,70 @@ class PerformanceMonitoringService
                         }
                     } else {
                         $awosStats['missing']++;
+                    }
+
+                    // Also track AWOS Auto METAR per on-duty observer for Individual Staff Performance
+                    $observer = null;
+                    if ($foundMetar) {
+                        $observer = $foundMetar->pegawai_id
+                            ? $allPegawai->find($foundMetar->pegawai_id)
+                            : $this->observerResolver->resolvePegawai($slotTime->toDateTimeString(), $foundMetar->observer_name, 'UTC');
+                    } else {
+                        $observer = $this->observerResolver->getObserverByTimestamp($slotTime->toDateTimeString(), 'UTC');
+                    }
+
+                    $pId = $observer ? $observer->id : null;
+                    if ($pId && isset($staffMetrics[$pId])) {
+                        $staffMetrics[$pId]['breakdown']['metar_auto']['total']++;
+
+                        if ($foundMetar) {
+                            $actualSent = $this->getActualSentTimestamp($foundMetar, $slotTime);
+
+                            if ($actualSent->between($windowStart, $windowEnd)) {
+                                $staffMetrics[$pId]['breakdown']['metar_auto']['timely']++;
+                            } elseif ($actualSent->lt($windowStart)) {
+                                $diffSec = max(0, $windowStart->getTimestamp() - $actualSent->getTimestamp());
+                                $earlyMin = max(1, (int) ceil($diffSec / 60.0));
+
+                                $staffMetrics[$pId]['details'][] = [
+                                    'type' => 'METAR Auto',
+                                    'slot_time' => $slotTime->format('Y-m-d H:i') . ' UTC',
+                                    'sent_at' => $actualSent->format('Y-m-d H:i') . ' UTC',
+                                    'status' => 'Lebih Awal',
+                                    'delay_minutes' => 0,
+                                    'note' => "Dikirim {$earlyMin} menit lebih awal (Dikirim pada menit {$actualSent->minute})",
+                                ];
+                            } else {
+                                $staffMetrics[$pId]['breakdown']['metar_auto']['late']++;
+                                $deadline = $slotTime->copy()->addMinutes(2);
+                                $diffSec = max(0, $actualSent->getTimestamp() - $deadline->getTimestamp());
+                                $delayMin = max(1, (int) ceil($diffSec / 60.0));
+
+                                $staffMetrics[$pId]['breakdown']['metar_auto']['total_delay'] += $delayMin;
+                                $hourlyDelaysByParam['metar_auto'][$h]++;
+
+                                $staffMetrics[$pId]['details'][] = [
+                                    'type' => 'METAR Auto',
+                                    'slot_time' => $slotTime->format('Y-m-d H:i') . ' UTC',
+                                    'sent_at' => $actualSent->format('Y-m-d H:i') . ' UTC',
+                                    'status' => 'Terlambat',
+                                    'delay_minutes' => $delayMin,
+                                    'note' => "Terlambat {$delayMin} menit (Dikirim pada menit {$actualSent->minute}, batas akhir :02)",
+                                ];
+                            }
+                        } else {
+                            $staffMetrics[$pId]['breakdown']['metar_auto']['missing']++;
+                            $hourlyDelaysByParam['metar_auto'][$h]++;
+
+                            $staffMetrics[$pId]['details'][] = [
+                                'type' => 'METAR Auto',
+                                'slot_time' => $slotTime->format('Y-m-d H:i') . ' UTC',
+                                'sent_at' => '-',
+                                'status' => 'Missing Data',
+                                'delay_minutes' => 0,
+                                'note' => 'Pengamatan METAR Auto (AWOS) tidak terkirim / tidak ada data',
+                            ];
+                        }
                     }
                 }
             }
@@ -566,7 +632,7 @@ class PerformanceMonitoringService
             $avgDelayMin = $late > 0 ? round($m['total_delay_minutes'] / $late, 1) : 0;
 
             // Breakdown Averages
-            foreach (['sinop', 'metar', 'pibal_ppaa', 'pibal_ppbb', 'tafor'] as $type) {
+            foreach (['sinop', 'metar', 'metar_auto', 'pibal_ppaa', 'pibal_ppbb', 'tafor'] as $type) {
                 $tAssigned = max(1, $m['breakdown'][$type]['total']);
                 $m['breakdown'][$type]['timely_pct'] = round(($m['breakdown'][$type]['timely'] / $tAssigned) * 100, 1);
                 $m['breakdown'][$type]['late_pct'] = round(($m['breakdown'][$type]['late'] / $tAssigned) * 100, 1);
@@ -601,13 +667,14 @@ class PerformanceMonitoringService
         $stationBreakdown = [
             'sinop' => ['total' => 0, 'timely' => 0, 'late' => 0, 'missing' => 0, 'total_delay' => 0],
             'metar' => ['total' => 0, 'timely' => 0, 'late' => 0, 'missing' => 0, 'total_delay' => 0],
+            'metar_auto' => ['total' => 0, 'timely' => 0, 'late' => 0, 'missing' => 0, 'total_delay' => 0],
             'pibal_ppaa' => ['total' => 0, 'timely' => 0, 'late' => 0, 'missing' => 0, 'total_delay' => 0],
             'pibal_ppbb' => ['total' => 0, 'timely' => 0, 'late' => 0, 'missing' => 0, 'total_delay' => 0],
             'tafor' => ['total' => 0, 'timely' => 0, 'late' => 0, 'missing' => 0, 'total_delay' => 0],
         ];
 
         foreach ($staffMetrics as $pId => $m) {
-            foreach (['sinop', 'metar', 'pibal_ppaa', 'pibal_ppbb', 'tafor'] as $type) {
+            foreach (['sinop', 'metar', 'metar_auto', 'pibal_ppaa', 'pibal_ppbb', 'tafor'] as $type) {
                 $stationBreakdown[$type]['total'] += $m['breakdown'][$type]['total'];
                 $stationBreakdown[$type]['timely'] += $m['breakdown'][$type]['timely'];
                 $stationBreakdown[$type]['late'] += $m['breakdown'][$type]['late'];
@@ -686,7 +753,7 @@ class PerformanceMonitoringService
 
             if ($isPastMonth) {
                 $monthPerf = Cache::remember(
-                    "perf_monthly_summary_v3_{$y}_{$m}",
+                    "perf_monthly_summary_v4_{$y}_{$m}",
                     now()->addDays(30),
                     fn () => $this->getMonthlyPerformance($m, $y)
                 );

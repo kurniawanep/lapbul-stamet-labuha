@@ -9,17 +9,17 @@ import { Input } from '@/components/ui/input';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { Label } from '@/components/ui/label';
-import { 
-    AlertTriangle, 
-    CheckCircle2, 
-    Clock, 
-    Eye, 
-    FileText, 
-    Gauge, 
-    ShieldCheck, 
-    Sun, 
-    TrendingUp, 
-    UserCheck, 
+import {
+    AlertTriangle,
+    CheckCircle2,
+    Clock,
+    Eye,
+    FileText,
+    Gauge,
+    ShieldCheck,
+    Sun,
+    TrendingUp,
+    UserCheck,
     Wind,
     Radio,
     Share2,
@@ -122,15 +122,12 @@ export default function MonitoringIndex({
     const currentKPI = useMemo(() => {
         if (selectedParam === 'all' || !summary.breakdown?.[selectedParam]) {
             return {
-                titleSlot: 'Total Slot Manual Staf',
-                subtitleSlot: 'Sinop, METAR (06-18 WIT), Pibal, TAFOR',
+                titleSlot: 'Total Slot Manual',
                 totalSlots: summary.total_slots,
                 compliancePct: summary.overall_compliance_pct,
                 timelySlots: summary.total_timely,
                 totalLate: summary.total_late,
-                subtitleLate: 'Pengiriman melebihi batas',
                 totalMissing: summary.total_missing,
-                subtitleMissing: 'Slot data tidak diisi',
             };
         }
 
@@ -207,9 +204,6 @@ export default function MonitoringIndex({
                             <TrendingUp className="h-7 w-7 text-indigo-600" />
                             Monitoring Performa Pengamatan & Forecaster
                         </h1>
-                        <p className="text-sm text-slate-500 mt-1">
-                            Evaluasi ketepatan waktu pengiriman, durasi keterlambatan, dan missing data untuk Sinoptik, METAR Manual, PIBAL, dan TAFOR per pegawai.
-                        </p>
                     </div>
 
                     <div className="flex items-center gap-3 bg-white p-2 rounded-xl border border-slate-200 shadow-sm self-start md:self-auto">
@@ -258,14 +252,13 @@ export default function MonitoringIndex({
                                 setActiveTab('overview');
                                 handleFilterChange(selectedBulan, selectedTahun, selectedParam, 'overview', selectedStaffId);
                             }}
-                            className={`flex items-center gap-2 px-4 py-2 rounded-lg text-xs font-bold transition-all ${
-                                activeTab === 'overview'
-                                    ? 'bg-white text-indigo-700 shadow-sm'
-                                    : 'text-slate-600 hover:text-slate-900'
-                            }`}
+                            className={`flex items-center gap-2 px-4 py-2 rounded-lg text-xs font-bold transition-all ${activeTab === 'overview'
+                                ? 'bg-white text-indigo-700 shadow-sm'
+                                : 'text-slate-600 hover:text-slate-900'
+                                }`}
                         >
                             <Layers className="h-4 w-4" />
-                            Ringkasan Stasiun (Semua Staf)
+                            Ringkasan Keseluruhan
                         </button>
 
                         <button
@@ -274,14 +267,13 @@ export default function MonitoringIndex({
                                 setActiveTab('individual');
                                 handleFilterChange(selectedBulan, selectedTahun, selectedParam, 'individual', selectedStaffId);
                             }}
-                            className={`flex items-center gap-2 px-4 py-2 rounded-lg text-xs font-bold transition-all ${
-                                activeTab === 'individual'
-                                    ? 'bg-white text-indigo-700 shadow-sm'
-                                    : 'text-slate-600 hover:text-slate-900'
-                            }`}
+                            className={`flex items-center gap-2 px-4 py-2 rounded-lg text-xs font-bold transition-all ${activeTab === 'individual'
+                                ? 'bg-white text-indigo-700 shadow-sm'
+                                : 'text-slate-600 hover:text-slate-900'
+                                }`}
                         >
                             <User className="h-4 w-4" />
-                            Performa Individu Pegawai (Deep Dive)
+                            Performa Individu
                         </button>
                     </div>
 
@@ -301,11 +293,10 @@ export default function MonitoringIndex({
                                             setSelectedParam(p.id);
                                             handleFilterChange(selectedBulan, selectedTahun, p.id, activeTab, selectedStaffId);
                                         }}
-                                        className={`px-2.5 py-1 rounded-lg text-xs font-semibold whitespace-nowrap transition-all border ${
-                                            isSelected
-                                                ? 'bg-indigo-600 text-white border-indigo-600 shadow-xs'
-                                                : 'bg-white text-slate-600 border-slate-200 hover:border-slate-300 hover:bg-slate-50'
-                                        }`}
+                                        className={`px-2.5 py-1 rounded-lg text-xs font-semibold whitespace-nowrap transition-all border ${isSelected
+                                            ? 'bg-indigo-600 text-white border-indigo-600 shadow-xs'
+                                            : 'bg-white text-slate-600 border-slate-200 hover:border-slate-300 hover:bg-slate-50'
+                                            }`}
                                     >
                                         {p.label}
                                     </button>
@@ -360,9 +351,6 @@ export default function MonitoringIndex({
                                     <h3 className="text-2xl font-bold text-emerald-600 mt-1">
                                         {currentKPI.compliancePct}%
                                     </h3>
-                                    <p className="text-xs text-slate-500 mt-1">
-                                        {currentKPI.timelySlots} slot tepat waktu
-                                    </p>
                                 </CardContent>
                             </Card>
 
@@ -389,12 +377,11 @@ export default function MonitoringIndex({
                             <Card className="border-sky-100 bg-gradient-to-br from-sky-50/50 to-white">
                                 <CardContent className="p-4">
                                     <p className="text-xs font-semibold uppercase tracking-wider text-sky-600 flex items-center gap-1">
-                                        <Radio className="h-3.5 w-3.5" /> AWOS Auto Availability
+                                        <Radio className="h-3.5 w-3.5" /> AWOS Auto
                                     </p>
                                     <h3 className="text-2xl font-bold text-sky-600 mt-1">
                                         {awos_summary ? `${awos_summary.availability_pct}%` : '100%'}
                                     </h3>
-                                    <p className="text-xs text-slate-500 mt-1">Status Sensor Otomatis</p>
                                 </CardContent>
                             </Card>
 
@@ -431,12 +418,9 @@ export default function MonitoringIndex({
                             <div className="mb-3 flex items-center justify-between">
                                 <h4 className="text-sm font-semibold text-slate-800 flex items-center gap-2">
                                     <Clock className="h-4 w-4 text-indigo-500" />
-                                    Analisis Jam Rawan Keterlambatan / Missing Data{' '}
-                                    {selectedParam !== 'all' ? `(${activeParamInfo?.label})` : '(Semua Parameter)'} (24 Jam UTC)
+                                    Analisis Waktu Keterlambatan / Missing Data{' '}
+                                    {selectedParam !== 'all' ? `(${activeParamInfo?.label})` : '(Semua Parameter)'}
                                 </h4>
-                                <span className="text-xs text-slate-500">
-                                    Keterlambatan/missing per slot jam UTC
-                                </span>
                             </div>
 
                             <div className="grid grid-cols-6 sm:grid-cols-12 md:grid-cols-24 gap-1.5">
@@ -444,13 +428,12 @@ export default function MonitoringIndex({
                                     <div
                                         key={hr}
                                         title={`Jam ${hr.toString().padStart(2, '0')}:00 UTC - ${count} Keterlambatan/Missing`}
-                                        className={`p-2 rounded text-center border transition-all ${
-                                            count === 0
-                                                ? 'bg-slate-50 border-slate-200 text-slate-400'
-                                                : count <= 2
+                                        className={`p-2 rounded text-center border transition-all ${count === 0
+                                            ? 'bg-slate-50 border-slate-200 text-slate-400'
+                                            : count <= 2
                                                 ? 'bg-amber-100 border-amber-300 text-amber-800 font-bold'
                                                 : 'bg-red-100 border-red-300 text-red-800 font-bold'
-                                        }`}
+                                            }`}
                                     >
                                         <div className="text-[11px] font-mono font-semibold">{hr.toString().padStart(2, '0')}</div>
                                         <div className="text-[10px] mt-0.5">{count > 0 ? count : '-'}</div>
@@ -466,13 +449,8 @@ export default function MonitoringIndex({
                                     <div>
                                         <CardTitle className="text-base font-semibold text-slate-900 flex items-center gap-2">
                                             <UserCheck className="h-5 w-5 text-indigo-600" />
-                                            Leaderboard Performa Pengamatan Staf - {namaBulan[selectedBulan - 1]} {selectedTahun}
+                                            Leaderboard Performa Staf Operasional - {namaBulan[selectedBulan - 1]} {selectedTahun}
                                         </CardTitle>
-                                        <CardDescription>
-                                            {selectedParam === 'all'
-                                                ? 'Daftar staf diurutkan berdasarkan ketepatan waktu pengiriman observasi manual keseluruhan.'
-                                                : `Diurutkan berdasarkan performa ketepatan waktu pada parameter: ${activeParamInfo?.label}.`}
-                                        </CardDescription>
                                     </div>
 
                                     <div className="relative w-64">
@@ -491,19 +469,19 @@ export default function MonitoringIndex({
                                 <TableHeader className="bg-slate-100/70">
                                     <TableRow>
                                         <TableHead className="w-[50px] text-center">Rank</TableHead>
-                                        <TableHead>Nama Pegawai & NIP</TableHead>
+                                        <TableHead>Pegawai</TableHead>
                                         <TableHead className="text-center">
                                             {selectedParam === 'all' ? 'Total Slot' : `Slot ${activeParamInfo?.label}`}
                                         </TableHead>
                                         <TableHead className="w-[180px]">
                                             {selectedParam === 'all' ? 'Ketepatan Waktu (%)' : `% Tepat (${activeParamInfo?.label})`}
                                         </TableHead>
-                                        <TableHead className="text-center">Breakdown (Sinop / METAR / PPAA / PPBB / TAFOR)</TableHead>
+                                        <TableHead className="text-center">Jenis Pengamatan</TableHead>
                                         <TableHead className="text-center">Diseminasi</TableHead>
                                         <TableHead className="text-center">Terlambat</TableHead>
                                         <TableHead className="text-center">Rata-rata Delay</TableHead>
                                         <TableHead className="text-center">Missing</TableHead>
-                                        <TableHead className="text-right">Aksi</TableHead>
+                                        <TableHead className="text-right">Detail</TableHead>
                                     </TableRow>
                                 </TableHeader>
 
@@ -563,13 +541,12 @@ export default function MonitoringIndex({
                                                             </div>
                                                             <div className="w-full bg-slate-200 rounded-full h-2 overflow-hidden">
                                                                 <div
-                                                                    className={`h-2 rounded-full transition-all ${
-                                                                        displayTimelyPct >= 90
-                                                                            ? 'bg-emerald-500'
-                                                                            : displayTimelyPct >= 75
+                                                                    className={`h-2 rounded-full transition-all ${displayTimelyPct >= 90
+                                                                        ? 'bg-emerald-500'
+                                                                        : displayTimelyPct >= 75
                                                                             ? 'bg-amber-500'
                                                                             : 'bg-red-500'
-                                                                    }`}
+                                                                        }`}
                                                                     style={{ width: `${Math.min(100, displayTimelyPct)}%` }}
                                                                 />
                                                             </div>
@@ -580,51 +557,46 @@ export default function MonitoringIndex({
                                                         <div className="flex items-center justify-center gap-1.5 flex-wrap">
                                                             <Badge
                                                                 variant="outline"
-                                                                className={`text-[11px] ${
-                                                                    selectedParam === 'sinop'
-                                                                        ? 'bg-indigo-50 text-indigo-700 border-indigo-300 font-bold'
-                                                                        : 'bg-slate-50'
-                                                                }`}
+                                                                className={`text-[11px] ${selectedParam === 'sinop'
+                                                                    ? 'bg-indigo-50 text-indigo-700 border-indigo-300 font-bold'
+                                                                    : 'bg-slate-50'
+                                                                    }`}
                                                             >
                                                                 Sinop: {item.breakdown?.sinop?.timely_pct ?? 0}%
                                                             </Badge>
                                                             <Badge
                                                                 variant="outline"
-                                                                className={`text-[11px] ${
-                                                                    selectedParam === 'metar'
-                                                                        ? 'bg-indigo-50 text-indigo-700 border-indigo-300 font-bold'
-                                                                        : 'bg-slate-50'
-                                                                }`}
+                                                                className={`text-[11px] ${selectedParam === 'metar'
+                                                                    ? 'bg-indigo-50 text-indigo-700 border-indigo-300 font-bold'
+                                                                    : 'bg-slate-50'
+                                                                    }`}
                                                             >
                                                                 METAR: {item.breakdown?.metar?.timely_pct ?? 0}%
                                                             </Badge>
                                                             <Badge
                                                                 variant="outline"
-                                                                className={`text-[11px] ${
-                                                                    selectedParam === 'pibal_ppaa'
-                                                                        ? 'bg-indigo-50 text-indigo-700 border-indigo-300 font-bold'
-                                                                        : 'bg-slate-50'
-                                                                }`}
+                                                                className={`text-[11px] ${selectedParam === 'pibal_ppaa'
+                                                                    ? 'bg-indigo-50 text-indigo-700 border-indigo-300 font-bold'
+                                                                    : 'bg-slate-50'
+                                                                    }`}
                                                             >
                                                                 PPAA: {item.breakdown?.pibal_ppaa?.timely_pct ?? 0}%
                                                             </Badge>
                                                             <Badge
                                                                 variant="outline"
-                                                                className={`text-[11px] ${
-                                                                    selectedParam === 'pibal_ppbb'
-                                                                        ? 'bg-indigo-50 text-indigo-700 border-indigo-300 font-bold'
-                                                                        : 'bg-slate-50'
-                                                                }`}
+                                                                className={`text-[11px] ${selectedParam === 'pibal_ppbb'
+                                                                    ? 'bg-indigo-50 text-indigo-700 border-indigo-300 font-bold'
+                                                                    : 'bg-slate-50'
+                                                                    }`}
                                                             >
                                                                 PPBB: {item.breakdown?.pibal_ppbb?.timely_pct ?? 0}%
                                                             </Badge>
                                                             <Badge
                                                                 variant="outline"
-                                                                className={`text-[11px] ${
-                                                                    selectedParam === 'tafor'
-                                                                        ? 'bg-indigo-50 text-indigo-700 border-indigo-300 font-bold'
-                                                                        : 'bg-blue-50 text-blue-700'
-                                                                }`}
+                                                                className={`text-[11px] ${selectedParam === 'tafor'
+                                                                    ? 'bg-indigo-50 text-indigo-700 border-indigo-300 font-bold'
+                                                                    : 'bg-blue-50 text-blue-700'
+                                                                    }`}
                                                             >
                                                                 TAFOR: {item.breakdown?.tafor?.timely_pct ?? 0}%
                                                             </Badge>
@@ -744,7 +716,7 @@ export default function MonitoringIndex({
                             <div className="py-3 space-y-4">
                                 <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 bg-slate-50 p-3 rounded-lg border text-xs">
                                     <div>
-                                        <span className="text-slate-500">Total Slot Manual:</span>
+                                        <span className="text-slate-500">Total Slot Manual</span>
                                         <div className="font-bold text-sm text-slate-800">{detailModalStaff.total_assigned}</div>
                                     </div>
                                     <div>

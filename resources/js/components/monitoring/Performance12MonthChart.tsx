@@ -61,6 +61,7 @@ const parameterLabels: Record<string, string> = {
     all: 'Semua Parameter',
     sinop: 'Sinoptik',
     metar: 'METAR Manual',
+    metar_auto: 'METAR Auto',
     pibal_ppaa: 'PIBAL PPAA',
     pibal_ppbb: 'PIBAL PPBB',
     tafor: 'TAFOR',
@@ -283,12 +284,9 @@ export default function Performance12MonthChart({
                         <div className="flex items-center gap-2">
                             <ChartIcon className="h-5 w-5 text-indigo-600" />
                             <CardTitle className="text-base font-bold text-slate-900">
-                                {title || 'Tren Performa Pengiriman Data (12 Bulan Terakhir)'}
+                                {title || 'Tren Performa Pengiriman Data'}
                             </CardTitle>
                         </div>
-                        <p className="text-xs text-slate-500 mt-0.5">
-                            Monitoring tren ketepatan waktu & ketercapaian per bulan {selectedParam !== 'all' ? `• Parameter: ${parameterLabels[selectedParam]}` : ''}
-                        </p>
                     </div>
 
                     {/* Filter Controls */}
@@ -367,7 +365,7 @@ export default function Performance12MonthChart({
                 <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 mt-3 pt-3 border-t border-slate-200/60">
                     <div className="bg-white p-2.5 rounded-lg border border-slate-100 shadow-xs">
                         <div className="flex items-center justify-between text-xs text-slate-500">
-                            <span>Rerata Ketercapaian (12 Bln)</span>
+                            <span>Rata-rata Ketercapaian (12 Bln)</span>
                             <CheckCircle2 className="h-3.5 w-3.5 text-blue-500" />
                         </div>
                         <div className="flex items-baseline gap-2 mt-1">
@@ -377,7 +375,7 @@ export default function Performance12MonthChart({
 
                     <div className="bg-white p-2.5 rounded-lg border border-slate-100 shadow-xs">
                         <div className="flex items-center justify-between text-xs text-slate-500">
-                            <span>Rerata Ketepatan Waktu (12 Bln)</span>
+                            <span>Rata-rata Ketepatan Waktu (12 Bln)</span>
                             <Clock className="h-3.5 w-3.5 text-emerald-500" />
                         </div>
                         <div className="flex items-baseline gap-2 mt-1">
@@ -387,7 +385,7 @@ export default function Performance12MonthChart({
 
                     <div className="bg-white p-2.5 rounded-lg border border-slate-100 shadow-xs">
                         <div className="flex items-center justify-between text-xs text-slate-500">
-                            <span>Bulan Terakhir (% Tepat)</span>
+                            <span>Tren dari Bulan Terakhir</span>
                             <Target className="h-3.5 w-3.5 text-indigo-500" />
                         </div>
                         <div className="flex items-center gap-1.5 mt-1">
@@ -595,12 +593,21 @@ export default function Performance12MonthChart({
                     </svg>
 
                     {/* Tooltip Overlay */}
-                    {hoveredIndex !== null && chartPoints[hoveredIndex] && (
+                    {hoveredIndex !== null && chartPoints[hoveredIndex] && (() => {
+                        const xPct = (getX(hoveredIndex) / svgWidth) * 100;
+                        const isRightEdge = hoveredIndex >= chartPoints.length - 3;
+                        const isLeftEdge = hoveredIndex <= 1;
+                        const translateXClass = isRightEdge
+                            ? '-translate-x-full -ml-3'
+                            : isLeftEdge
+                                ? 'translate-x-0 ml-3'
+                                : '-translate-x-1/2';
+
+                        return (
                         <div
-                            className="absolute pointer-events-none bg-slate-900/95 backdrop-blur-md text-white px-3 py-2.5 rounded-lg shadow-xl text-xs z-20 border border-slate-700 min-w-[210px] transform -translate-x-1/2 -translate-y-full transition-all duration-75"
+                            className={`absolute pointer-events-none bg-slate-900/95 backdrop-blur-md text-white px-3 py-2.5 rounded-lg shadow-xl text-xs z-20 border border-slate-700 min-w-[210px] top-3 transform ${translateXClass} transition-all duration-75`}
                             style={{
-                                left: `${(getX(hoveredIndex) / svgWidth) * 100}%`,
-                                top: '35%',
+                                left: `${xPct}%`,
                             }}
                         >
                             <div className="font-bold text-slate-100 border-b border-slate-700/80 pb-1.5 mb-1.5 flex items-center justify-between">
@@ -652,23 +659,24 @@ export default function Performance12MonthChart({
 
                                 {chartPoints[hoveredIndex].avg_delay > 0 && (
                                     <div className="text-[10px] text-amber-300/90 text-right pt-0.5">
-                                        ⏱ Rerata keterlambatan: {chartPoints[hoveredIndex].avg_delay} mnt
+                                        ⏱ Rata-rata keterlambatan: {chartPoints[hoveredIndex].avg_delay} mnt
                                     </div>
                                 )}
                             </div>
                         </div>
-                    )}
+                        );
+                    })()}
                 </div>
 
                 {/* Legend Bar */}
                 <div className="flex flex-wrap items-center justify-center gap-6 mt-3 pt-3 border-t border-slate-100 text-xs text-slate-600">
                     <div className="flex items-center gap-2">
                         <span className="w-3.5 h-1 rounded-full bg-blue-500"></span>
-                        <span className="font-medium">Ketercapaian Pengiriman (% Availability)</span>
+                        <span className="font-medium">Ketercapaian Pengiriman (%)</span>
                     </div>
                     <div className="flex items-center gap-2">
                         <span className="w-3.5 h-1 rounded-full bg-emerald-500"></span>
-                        <span className="font-medium">Ketepatan Waktu (% Timeliness)</span>
+                        <span className="font-medium">Ketepatan Waktu (%)</span>
                     </div>
                 </div>
             </CardContent>
